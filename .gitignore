@@ -1,1 +1,76 @@
-.venv
+# ─── Python ───────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Виртуальное окружение
+.venv/
+venv/
+env/
+ENV/
+
+# ─── Node.js / Frontend ───────────────────────────────
+node_modules/
+frontend/dist/
+frontend/dist-ssr/
+*.local
+
+# Логи npm
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ─── База данных (runtime-данные) ─────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ─── Загруженные пользователями файлы ─────────────────
+backend/uploads/
+
+# ─── Тестовые файлы ───────────────────────────────────
+backend/test_plan.jpg
+
+# ─── Бэкапы ───────────────────────────────────────────
+*.backup
+*.bak
+*.orig
+
+# ─── Переменные окружения / секреты ───────────────────
+.env
+.env.*
+!.env.example
+
+# ─── Логи ─────────────────────────────────────────────
+*.log
+
+# ─── ОС ───────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ─── IDE / редакторы ──────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# ─── Кэш / временные файлы ────────────────────────────
+.cache/
+.temp/
+tmp/
+*.tmp

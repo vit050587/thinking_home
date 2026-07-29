@@ -1,1 +1,25 @@
-"""\nКалькулятор цен с учётом скидок за комплекты.\n"""\nfrom app.utils.pricing import DEVICE_CATALOG, INSTALLATION_PRICES\n\n\ndef calculate_discount(devices: list[dict]) -> float:\n    \"\"\"Рассчитать скидку за комплект.\"\"\"\n    total = sum(d[\"price\"] * d[\"quantity\"] for d in devices)\n    if total >= 100000:\n        return round(total * 0.10, 2)  # 10% скидка\n    elif total >= 50000:\n        return round(total * 0.05, 2)  # 5% скидка\n    return 0.0\n\n\ndef calculate_total_with_discount(devices: list[dict]) -> dict:\n    \"\"\"Посчитать итог со скидкой.\"\"\"\n    subtotal = sum(d[\"price\"] * d[\"quantity\"] for d in devices)\n    discount = calculate_discount(devices)\n    return {\n        \"subtotal\": subtotal,\n        \"discount\": discount,\n        \"total\": round(subtotal - discount, 2),\n    }", "filePath": "backend/app/services/price_calculator.py"}
+"""
+Калькулятор цен с учётом скидок за комплекты.
+"""
+from app.utils.pricing import DEVICE_CATALOG, INSTALLATION_PRICES
+
+
+def calculate_discount(devices: list[dict]) -> float:
+    """Рассчитать скидку за комплект."""
+    total = sum(d["price"] * d["quantity"] for d in devices)
+    if total >= 100000:
+        return round(total * 0.10, 2)  # 10% скидка
+    elif total >= 50000:
+        return round(total * 0.05, 2)  # 5% скидка
+    return 0.0
+
+
+def calculate_total_with_discount(devices: list[dict]) -> dict:
+    """Посчитать итог со скидкой."""
+    subtotal = sum(d["price"] * d["quantity"] for d in devices)
+    discount = calculate_discount(devices)
+    return {
+        "subtotal": subtotal,
+        "discount": discount,
+        "total": round(subtotal - discount, 2),
+    }
