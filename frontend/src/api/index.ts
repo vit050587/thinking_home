@@ -1,5 +1,6 @@
 const API_BASE = 'http://localhost:8000/api';
 
+// ─── Типы ───────────────────────────────────────────────────
 export interface Project {
   id: number;
   title: string;
@@ -61,11 +62,15 @@ export interface QuestionnaireData {
   budget_level: string;
 }
 
+// ─── Демо-режим ─────────────────────────────────────────────
+const IS_DEMO = window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1';
+
+// ─── API-функции ────────────────────────────────────────────
 export async function uploadPlan(file: File, title: string): Promise<Project> {
+  if (IS_DEMO) return getMockProject(1, title);
   const formData = new FormData();
   formData.append('file', file);
   formData.append('title', title);
-
   const res = await fetch(`${API_BASE}/plans/upload`, {
     method: 'POST',
     body: formData,
@@ -75,6 +80,7 @@ export async function uploadPlan(file: File, title: string): Promise<Project> {
 }
 
 export async function submitQuestions(projectId: number, data: QuestionnaireData): Promise<Project> {
+  if (IS_DEMO) return getMockProject(projectId, 'Моя квартира', data);
   const res = await fetch(`${API_BASE}/plans/${projectId}/questions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -85,6 +91,7 @@ export async function submitQuestions(projectId: number, data: QuestionnaireData
 }
 
 export async function generatePackages(projectId: number): Promise<PackagesResponse> {
+  if (IS_DEMO) return getMockPackages(projectId);
   const res = await fetch(`${API_BASE}/packages/generate/${projectId}`, {
     method: 'POST',
   });
@@ -93,12 +100,14 @@ export async function generatePackages(projectId: number): Promise<PackagesRespo
 }
 
 export async function getProject(projectId: number): Promise<Project> {
+  if (IS_DEMO) return getMockProject(projectId);
   const res = await fetch(`${API_BASE}/plans/${projectId}`);
   if (!res.ok) throw new Error(await res.text());
   return res.json();
 }
 
 export async function selectPackage(projectId: number, packageName: string): Promise<void> {
+  if (IS_DEMO) return;
   const res = await fetch(`${API_BASE}/packages/select/${projectId}?package_name=${packageName}`, {
     method: 'POST',
   });
@@ -112,4 +121,260 @@ export function formatPrice(price: number): string {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(price);
+}
+
+// ─── Мок-данные для демо-режима ─────────────────────────────
+function getMockProject(id: number, title = 'Моя квартира', data?: QuestionnaireData): Project {
+  return {
+    id,
+    title,
+    image_path: null,
+    rooms: [
+      { name: 'Прихожая', area: 4.5, type: 'entrance', windows: 0, doors: 1 },
+      { name: 'Гостиная', area: 22.0, type: 'living', windows: 2, doors: 1 },
+      { name: 'Кухня', area: 12.0, type: 'kitchen', windows: 1, doors: 1 },
+      { name: 'Спальня', area: 16.0, type: 'bedroom', windows: 1, doors: 1 },
+      { name: 'Санузел', area: 5.0, type: 'bathroom', windows: 0, doors: 1 },
+    ],
+    total_area: 59.5,
+    residents: data?.residents ?? 2,
+    budget_level: data?.budget_level ?? 'comfort',
+    selected_package: 'comfort',
+    created_at: new Date().toISOString(),
+  };
+}
+
+function getMockPackages(projectId: number): PackagesResponse {
+  return {
+    project_id: projectId,
+    packages: [
+      {
+        id: 1,
+        package_name: 'base',
+        package_title: 'Базовый Уют',
+        total_price: 53700,
+        rooms_data: [
+          {
+            room_name: 'Входная зона',
+            devices: [
+              { name: 'Датчик движения', description: 'Автоматическое включение света', price: 1500, quantity: 1 },
+              { name: 'Умная лампочка Wi-Fi', description: 'Управление со смартфона', price: 1200, quantity: 1 },
+            ],
+            room_total: 2700,
+          },
+          {
+            room_name: 'Гостиная',
+            devices: [
+              { name: 'Умная розетка Wi-Fi', description: 'Дистанционное управление', price: 1500, quantity: 2 },
+              { name: 'ИК-пульт универсальный', description: 'Управление ТВ и кондиционером', price: 2000, quantity: 1 },
+              { name: 'Яндекс Станция Мини', description: 'Голосовой помощник с Алисой', price: 5000, quantity: 1 },
+            ],
+            room_total: 10000,
+          },
+          {
+            room_name: 'Кухня',
+            devices: [
+              { name: 'Светодиодная лента RGB', description: 'Подсветка под шкафами', price: 2500, quantity: 1 },
+              { name: 'Датчик протечки воды', description: 'Уведомление при протечке', price: 1200, quantity: 1 },
+            ],
+            room_total: 3700,
+          },
+          {
+            room_name: 'Спальня',
+            devices: [
+              { name: 'Умная лампочка тёплый свет', description: 'Имитация рассвета', price: 1800, quantity: 1 },
+            ],
+            room_total: 1800,
+          },
+          {
+            room_name: 'Монтажный комплект',
+            devices: [
+              { name: 'Монтажный комплект', description: 'Кабели, крепления, стяжки', price: 3000, quantity: 1 },
+            ],
+            room_total: 3000,
+          },
+        ],
+        scenarios: [
+          { name: 'Доброе утро', description: 'Плавное включение света, музыка, подъём штор' },
+          { name: 'Спокойной ночи', description: 'Выключение всего света и электроприборов' },
+        ],
+      },
+      {
+        id: 2,
+        package_name: 'comfort',
+        package_title: 'Комфорт+',
+        total_price: 215000,
+        rooms_data: [
+          {
+            room_name: 'Входная зона',
+            devices: [
+              { name: 'Датчик движения', description: 'Автоматическое включение света', price: 1500, quantity: 1 },
+              { name: 'Умная лампочка Wi-Fi', description: 'Управление со смартфона', price: 1200, quantity: 1 },
+            ],
+            room_total: 2700,
+          },
+          {
+            room_name: 'Гостиная',
+            devices: [
+              { name: 'Умная розетка Wi-Fi', description: 'Дистанционное управление', price: 1500, quantity: 2 },
+              { name: 'ИК-пульт универсальный', description: 'Управление ТВ и кондиционером', price: 2000, quantity: 1 },
+              { name: 'Яндекс Станция Мини', description: 'Голосовой помощник с Алисой', price: 5000, quantity: 1 },
+              { name: 'Электропривод для штор', description: 'Автоматическое открытие/закрытие', price: 7000, quantity: 1 },
+              { name: 'Датчик CO2', description: 'Контроль качества воздуха', price: 3500, quantity: 1 },
+            ],
+            room_total: 20500,
+          },
+          {
+            room_name: 'Кухня',
+            devices: [
+              { name: 'Светодиодная лента RGB', description: 'Подсветка под шкафами', price: 2500, quantity: 1 },
+              { name: 'Датчик протечки воды', description: 'Уведомление при протечке', price: 1200, quantity: 1 },
+              { name: 'Умный кран (электропривод)', description: 'Автоматически перекрывает воду', price: 5000, quantity: 1 },
+            ],
+            room_total: 8700,
+          },
+          {
+            room_name: 'Спальня',
+            devices: [
+              { name: 'Умная лампочка тёплый свет', description: 'Имитация рассвета', price: 1800, quantity: 1 },
+              { name: 'Электропривод для штор', description: 'Автоматическое открытие/закрытие', price: 7000, quantity: 1 },
+              { name: 'Датчик CO2', description: 'Контроль качества воздуха', price: 3500, quantity: 1 },
+            ],
+            room_total: 12300,
+          },
+          {
+            room_name: 'Система безопасности',
+            devices: [
+              { name: 'Камера внутренняя с ИИ', description: 'Распознавание лиц', price: 8000, quantity: 1 },
+              { name: 'Датчик дыма', description: 'Обнаружение задымления', price: 2500, quantity: 1 },
+            ],
+            room_total: 10500,
+          },
+          {
+            room_name: 'Санузел',
+            devices: [
+              { name: 'Датчик влажности для санузла', description: 'Управление вентилятором', price: 1500, quantity: 1 },
+              { name: 'УФ-санитайзер', description: 'Автоматическая дезинфекция', price: 4000, quantity: 1 },
+            ],
+            room_total: 5500,
+          },
+          {
+            room_name: 'Монтаж',
+            devices: [
+              { name: 'Выезд инженера (1 день)', description: 'Профессиональная настройка', price: 15000, quantity: 1 },
+            ],
+            room_total: 15000,
+          },
+        ],
+        scenarios: [
+          { name: 'Доброе утро', description: 'Плавное включение света, музыка, подъём штор' },
+          { name: 'Спокойной ночи', description: 'Выключение всего света и электроприборов' },
+          { name: 'Вечерний киносеанс', description: 'Шторы закрыты, свет приглушён, ТВ включён' },
+          { name: 'Проветривание', description: 'Автоматическое открытие клапанов при высоком CO2' },
+          { name: 'Уход из дома', description: 'Всё выключено, камеры активированы' },
+        ],
+      },
+      {
+        id: 3,
+        package_name: 'premium',
+        package_title: 'Премиум AI-дом',
+        total_price: 612000,
+        rooms_data: [
+          {
+            room_name: 'Входная зона',
+            devices: [
+              { name: 'Датчик движения', description: 'Автоматическое включение света', price: 1500, quantity: 1 },
+              { name: 'Умная лампочка Wi-Fi', description: 'Управление со смартфона', price: 1200, quantity: 1 },
+            ],
+            room_total: 2700,
+          },
+          {
+            room_name: 'Гостиная',
+            devices: [
+              { name: 'Умная розетка Wi-Fi', description: 'Дистанционное управление', price: 1500, quantity: 2 },
+              { name: 'ИК-пульт универсальный', description: 'Управление ТВ и кондиционером', price: 2000, quantity: 1 },
+              { name: 'Яндекс Станция Миди', description: 'Премиум колонка с Алисой', price: 15000, quantity: 1 },
+              { name: 'Электропривод для штор', description: 'Автоматическое открытие/закрытие', price: 7000, quantity: 1 },
+              { name: 'Датчик CO2', description: 'Контроль качества воздуха', price: 3500, quantity: 1 },
+            ],
+            room_total: 30500,
+          },
+          {
+            room_name: 'Кухня',
+            devices: [
+              { name: 'Светодиодная лента RGB', description: 'Подсветка под шкафами', price: 2500, quantity: 1 },
+              { name: 'Датчик протечки воды', description: 'Уведомление при протечке', price: 1200, quantity: 1 },
+              { name: 'Умный кран (электропривод)', description: 'Автоматически перекрывает воду', price: 5000, quantity: 1 },
+            ],
+            room_total: 8700,
+          },
+          {
+            room_name: 'Спальня',
+            devices: [
+              { name: 'Умная лампочка тёплый свет', description: 'Имитация рассвета', price: 1800, quantity: 1 },
+              { name: 'Электропривод для штор', description: 'Автоматическое открытие/закрытие', price: 7000, quantity: 1 },
+              { name: 'Датчик CO2', description: 'Контроль качества воздуха', price: 3500, quantity: 1 },
+            ],
+            room_total: 12300,
+          },
+          {
+            room_name: 'Система безопасности',
+            devices: [
+              { name: 'Камера внутренняя с ИИ', description: 'Распознавание лиц', price: 8000, quantity: 2 },
+              { name: 'Датчик дыма', description: 'Обнаружение задымления', price: 2500, quantity: 2 },
+            ],
+            room_total: 21000,
+          },
+          {
+            room_name: 'Санузел',
+            devices: [
+              { name: 'Датчик влажности для санузла', description: 'Управление вентилятором', price: 1500, quantity: 1 },
+              { name: 'УФ-санитайзер', description: 'Автоматическая дезинфекция', price: 4000, quantity: 1 },
+            ],
+            room_total: 5500,
+          },
+          {
+            room_name: 'Беспроводные выключатели',
+            devices: [
+              { name: 'Беспроводной выключатель (kinetic)', description: 'Работает от нажатия, без батареек', price: 3500, quantity: 3 },
+              { name: 'Zigbee-хаб (шлюз)', description: 'Центральный контроллер', price: 3000, quantity: 1 },
+            ],
+            room_total: 13500,
+          },
+          {
+            room_name: 'Энергоменеджмент',
+            devices: [
+              { name: 'Умный счётчик электроэнергии', description: 'Мониторинг потребления', price: 5000, quantity: 1 },
+              { name: 'Умное реле для бойлера', description: 'Включение по ночному тарифу', price: 2500, quantity: 1 },
+            ],
+            room_total: 7500,
+          },
+          {
+            room_name: 'Мультирум-аудио',
+            devices: [
+              { name: 'Мультирум-усилитель (4 зоны)', description: 'Распределение аудио по комнатам', price: 25000, quantity: 1 },
+              { name: 'Встраиваемый динамик (пара)', description: 'Потолочные динамики', price: 12000, quantity: 1 },
+            ],
+            room_total: 37000,
+          },
+          {
+            room_name: 'Монтаж',
+            devices: [
+              { name: 'Выезд бригады (2 дня, под ключ)', description: 'Полный монтаж и обучение', price: 50000, quantity: 1 },
+            ],
+            room_total: 50000,
+          },
+        ],
+        scenarios: [
+          { name: 'Доброе утро', description: 'Плавное включение света, музыка, подъём штор' },
+          { name: 'Спокойной ночи', description: 'Выключение всего света и электроприборов' },
+          { name: 'Вечерний киносеанс', description: 'Шторы закрыты, свет приглушён, ТВ включён' },
+          { name: 'Проветривание', description: 'Автоматическое открытие клапанов при высоком CO2' },
+          { name: 'Уход из дома', description: 'Всё выключено, камеры активированы' },
+          { name: 'Романтический ужин', description: 'Приглушённый свет, музыка, аромадиффузор' },
+          { name: 'Детская сказка на ночь', description: 'Проектор, приглушённый свет, аудиосказка' },
+        ],
+      },
+    ],
+  };
 }

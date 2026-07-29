@@ -3,6 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { generatePackages, getProject, selectPackage, formatPrice, type PackageResult, type Project } from '../api'
 import './ResultsPage.css'
 
+const IS_DEMO = window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1'
+
 export default function ResultsPage() {
   const { projectId } = useParams<{ projectId: string }>()
   const navigate = useNavigate()
@@ -84,10 +86,13 @@ export default function ResultsPage() {
             <div className="logo-icon">✦</div>
             <span>SmartPlan AI</span>
           </div>
-          <div className="step-indicator">
-            <span className="step done">1. План</span>
-            <span className="step done">2. Вопросы</span>
-            <span className="step active">3. Смета</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            {IS_DEMO && <span className="demo-badge">Демо</span>}
+            <div className="step-indicator">
+              <span className="step done">1. План</span>
+              <span className="step done">2. Вопросы</span>
+              <span className="step active">3. Смета</span>
+            </div>
           </div>
         </div>
       </header>
