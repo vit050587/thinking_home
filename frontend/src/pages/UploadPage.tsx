@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { uploadPlan } from '../api'
 import './UploadPage.css'
 
-const IS_DEMO = window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1'
-
 export default function UploadPage() {
   const navigate = useNavigate()
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -33,14 +31,14 @@ export default function UploadPage() {
   }
 
   const handleSubmit = async () => {
-    if (!file && !IS_DEMO) {
+    if (!file) {
       setError('Выберите файл планировки')
       return
     }
     setLoading(true)
     setError('')
     try {
-      const project = await uploadPlan(file || new File([], 'demo.jpg'), title)
+      const project = await uploadPlan(file, title)
       navigate(`/questions/${project.id}`)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Ошибка загрузки')
@@ -58,7 +56,6 @@ export default function UploadPage() {
             <span>SmartPlan AI</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            {IS_DEMO && <span className="demo-badge">Демо</span>}
             <div className="step-indicator">
               <span className="step active">1. План</span>
               <span className="step">2. Вопросы</span>
@@ -73,12 +70,6 @@ export default function UploadPage() {
         <p className="subtitle">
           Поддерживаются JPEG, PNG или PDF. ИИ распознает комнаты, окна и площадь.
         </p>
-
-        {IS_DEMO && (
-          <div className="demo-notice">
-            <strong>🎯 Демо-режим</strong> — можно пропустить загрузку файла и сразу перейти к вопросам
-          </div>
-        )}
 
         <div
           className={`dropzone ${dragOver ? 'dragover' : ''} ${file ? 'has-file' : ''}`}

@@ -1,9 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { submitQuestions, type QuestionnaireData } from '../api'
+import { submitQuestions, AVAILABLE_DEVICE_CATEGORIES, type QuestionnaireData } from '../api'
 import './QuestionnairePage.css'
-
-const IS_DEMO = window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1'
 
 export default function QuestionnairePage() {
   const { projectId } = useParams<{ projectId: string }>()
@@ -17,10 +15,20 @@ export default function QuestionnairePage() {
     internet_provider: '',
     voice_control: true,
     budget_level: 'comfort',
+    selected_devices: [],
   })
 
   const update = (field: keyof QuestionnaireData, value: any) => {
     setData(prev => ({ ...prev, [field]: value }))
+  }
+
+  const toggleDevice = (key: string) => {
+    setData(prev => ({
+      ...prev,
+      selected_devices: prev.selected_devices.includes(key)
+        ? prev.selected_devices.filter(k => k !== key)
+        : [...prev.selected_devices, key],
+    }))
   }
 
   const handleSubmit = async () => {
@@ -44,7 +52,6 @@ export default function QuestionnairePage() {
             <span>SmartPlan AI</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            {IS_DEMO && <span className="demo-badge">Демо</span>}
             <div className="step-indicator">
               <span className="step done">1. План</span>
               <span className="step active">2. Вопросы</span>
@@ -182,6 +189,47 @@ export default function QuestionnairePage() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* ════════════════════════════════════════════════════════════
+            ВЫБОР УСТРОЙСТВ УМНОГО ДОМА (новый блок)
+            ════════════════════════════════════════════════════════════ */}
+        <div className="devices-section">
+          <h2 className="section-title">
+            Что хотите автоматизировать? <span className="subtitle-sm">(необязательно)</span>
+          </h2>
+          <p className="section-desc">
+            Выберите элементы умного дома, которые вам нужны. 
+            Если ничего не выберете — сервис подберёт всё сам.
+            Если выберете часть — они будут во всех пакетах, а остальное сервис добавит сам.
+          </p>
+          <div className="devices-grid">
+            {Object.entries(AVAILABLE_DEVICE_CATEGORIES).map(([key, label]) => {
+              const isSelected = data.selected_devices.includes(key)
+              return (
+                <button
+                  key={key}
+                  className={`device-card ${isSelected ? 'selected' : ''}`}
+                  onClick={() => toggleDevice(key)}
+                >
+                  <div className="device-check">
+                    {isSelected ? '✓' : '+'}
+                  </div>
+                  <span className="device-label">{label}</span>
+                </button>
+              )
+            })}
+          </div>
+          {data.selected_devices.length === 0 && (
+            <p className="auto-select-hint">
+              🤖 Сервис сам подберёт всё оборудование на основе вашего плана и ответов
+            </p>
+          )}
+          {data.selected_devices.length > 0 && (
+            <p className="manual-select-hint">
+              ✅ Выбранные элементы будут добавлены во все пакеты. Остальное сервис подберёт сам.
+            </p>
+          )}
         </div>
 
         <button

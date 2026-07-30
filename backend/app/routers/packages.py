@@ -32,6 +32,7 @@ async def generate_project_packages(
         "internet_provider": project.internet_provider or "",
         "voice_control": project.voice_control if project.voice_control is not None else True,
         "budget_level": project.budget_level or "economy",
+        "selected_devices": project.selected_devices or [],
     }
 
     # Генерируем пакеты
@@ -122,6 +123,7 @@ def _package_to_response(pkg: PackageResult) -> PackageResponse:
             room_name=room.get("room_name", ""),
             devices=devices,
             room_total=room.get("room_total", 0.0),
+            is_service=room.get("is_service", False),
         ))
 
     scenarios = []

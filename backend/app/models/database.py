@@ -66,6 +66,7 @@ class Project(Base):
     internet_provider = Column(String(100), default="")
     voice_control = Column(Boolean, default=True)
     budget_level = Column(String(20), default="economy")  # economy | comfort | premium
+    selected_devices = Column(JSON, default=list)  # выбранные пользователем категории устройств
 
     # Выбранный пакет
     selected_package = Column(String(50), default=None)

@@ -13,9 +13,9 @@ export default function LandingPage() {
             <span>SmartPlan AI</span>
           </div>
           <nav className="landing-nav">
-            <a href="#how-it-works">Как это работает</a>
-            <a href="#packages">Пакеты</a>
-            <a href="#pricing">Цены</a>
+            <a href="#how-it-works" onClick={(e) => { e.preventDefault(); document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' }); }}>Как это работает</a>
+            <a href="#packages" onClick={(e) => { e.preventDefault(); document.getElementById('packages')?.scrollIntoView({ behavior: 'smooth' }); }}>Пакеты</a>
+            <a href="#pricing" onClick={(e) => { e.preventDefault(); document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' }); }}>Цены</a>
           </nav>
         </div>
       </header>
@@ -162,7 +162,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="cta-section">
+      <section className="cta-section" id="pricing">
         <div className="container">
           <h2>Готовы узнать стоимость вашего умного дома?</h2>
           <p>Это бесплатно и займёт 5 минут</p>

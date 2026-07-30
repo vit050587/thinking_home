@@ -53,6 +53,7 @@ async def upload_plan(
         residents=project.residents,
         budget_level=project.budget_level,
         selected_package=project.selected_package,
+        selected_devices=project.selected_devices or [],
         created_at=project.created_at.isoformat() if project.created_at else "",
     )
 
@@ -74,6 +75,7 @@ async def submit_questions(
     result.internet_provider = answers.internet_provider
     result.voice_control = answers.voice_control
     result.budget_level = answers.budget_level
+    result.selected_devices = answers.selected_devices or []
 
     await session.commit()
     await session.refresh(result)
@@ -87,6 +89,7 @@ async def submit_questions(
         residents=result.residents,
         budget_level=result.budget_level,
         selected_package=result.selected_package,
+        selected_devices=result.selected_devices or [],
         created_at=result.created_at.isoformat() if result.created_at else "",
     )
 
@@ -110,6 +113,7 @@ async def get_project(
         residents=result.residents,
         budget_level=result.budget_level,
         selected_package=result.selected_package,
+        selected_devices=result.selected_devices or [],
         created_at=result.created_at.isoformat() if result.created_at else "",
     )
 
@@ -132,6 +136,7 @@ async def list_projects(
             residents=p.residents,
             budget_level=p.budget_level,
             selected_package=p.selected_package,
+            selected_devices=p.selected_devices or [],
             created_at=p.created_at.isoformat() if p.created_at else "",
         )
         for p in projects
